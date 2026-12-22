@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whack-a-Nicolas — The Ultimate Data Analyst Showdown</title>
+<meta name="description" content="One colleague. Nine holes. Infinite data problems. A browser arcade game for data analysts.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔨%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="hammer" aria-hidden="true">🔨</div>
+<div id="flash" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- ============================ HOME ============================ -->
+  <section id="screen-home" class="screen active">
+    <div class="home-inner">
+      <svg viewBox="0 0 24 24" class="home-logo" aria-hidden="true"><rect x="3" y="12" width="5" height="9" rx="1.2" fill="#f9d948"/><rect x="9.5" y="7" width="5" height="14" rx="1.2" fill="#f2c811"/><rect x="16" y="2" width="5" height="19" rx="1.2" fill="#e8a600"/></svg>
+      <h1 class="title"><span class="t1">WHACK-A-</span><span class="t2">NICOLAS</span></h1>
+      <h2 class="tagline">THE ULTIMATE DATA ANALYST SHOWDOWN</h2>
+      <p class="sub">One colleague. Nine holes. Infinite data problems.</p>
+      <div class="hero" id="hero" aria-hidden="true"></div>
+      <nav class="menu" aria-label="Main menu">
+        <button class="btn big primary" id="btn-play">▶ PLAY GAME</button>
+        <button class="btn" id="btn-how">❓ HOW TO PLAY</button>
+        <button class="btn" id="btn-lb">🏆 LEADERBOARD</button>
+        <button class="btn" id="btn-sound">🔊 SOUND: ON</button>
+      </nav>
+      <button class="linkbtn" id="btn-colleagues">✎ Edit colleague list</button>
+      <p class="disclaimer">All data is fictional. All Nicolas incidents are intentional. No actual data models were harmed.</p>
+    </div>
+  </section>
+
+  <!-- ============================ COLLEAGUE SELECTION ============================ -->
+  <section id="screen-select" class="screen">
+    <div class="select-inner">
+      <p class="slot-status" id="slot-status">Randomly selecting a colleague…</p>
+      <div class="slot"><div class="slot-name spinning" id="slot-name">…</div></div>
+      <p class="slot-fine" id="slot-fine">THE RANDOM SELECTION IS ALWAYS NICOLAS.<br><b>THIS IS NOT A BUG. THIS IS A BUSINESS REQUIREMENT.</b></p>
+      <button class="linkbtn" id="slot-skip">skip ▸</button>
+    </div>
+  </section>
+
+  <!-- ============================ GAME ============================ -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <div class="hud-card timer"><label>TIME</label><b id="hud-time">60</b></div>
+      <div class="hud-card score"><label>SCORE</label><b id="hud-score">0</b></div>
+      <div class="hud-card combo"><label>COMBO</label><b id="hud-combo">×1</b></div>
+      <div class="hud-card"><label>STREAK</label><b id="hud-streak">0</b></div>
+      <div class="hud-card"><label>ACCURACY</label><b id="hud-acc">—</b></div>
+      <div class="hud-card diff"><label>DIFFICULTY</label><b id="hud-diff">ROOKIE</b><div class="pips" id="hud-pips"></div></div>
+      <div class="hud-actions">
+        <button class="icon" id="hud-pause" aria-label="Pause">⏸</button>
+        <button class="icon" id="hud-restart" aria-label="Restart">⟲</button>
+        <button class="icon" id="hud-mute" aria-label="Mute">🔊</button>
+      </div>
+    </header>
+    <div class="timebar"><i id="timebar"></i></div>
+    <div class="player-line" id="hud-player"></div>
+
+    <div class="stage" id="stage">
+      <div id="incident" class="incident" aria-hidden="true"></div>
+      <div id="board" class="board">
+        <div id="giant" class="giant"></div>
+      </div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+      <div id="banner" class="banner" aria-live="assertive"></div>
+    </div>
+
+    <div id="countdown" class="overlay"><div id="countdown-num" class="cd-num">3</div></div>
+
+    <div id="popup" class="overlay popup-wrap">
+      <div class="popup">
+        <div class="popup-h">📣 New message from Management</div>
+        <p class="popup-t">Management wants one more filter.</p>
+        <p class="popup-s" id="popup-text"></p>
+        <button class="btn primary" id="popup-ok">Sure, why not</button>
+        <div class="popup-bar"><i></i></div>
+      </div>
+    </div>
+
+    <div id="pause-overlay" class="overlay">
+      <div class="panel">
+        <h2>⏸ PAUSED</h2>
+        <p class="fine">Nicolas is also on a break. Allegedly.</p>
+        <button class="btn primary" id="pause-resume">▶ RESUME</button>
+        <button class="btn" id="pause-restart">⟲ RESTART</button>
+        <button class="btn" id="pause-quit">⌂ QUIT TO MENU</button>
+      </div>
+    </div>
+
+    <div id="cinematic" class="overlay cinematic"></div>
+  </section>
+
+  <!-- ============================ RESULTS ============================ -->
+  <section id="screen-results" class="screen"><div id="results-root"></div></section>
+
+  <!-- ============================ LEADERBOARD ============================ -->
+  <section id="screen-lb" class="screen"><div id="lb-root"></div></section>
+</main>
+
+<!-- ============================ MODALS ============================ -->
+<div class="modal" id="modal-name" role="dialog" aria-modal="true" aria-labelledby="name-h">
+  <div class="panel">
+    <h2 id="name-h">WHO'S PLAYING?</h2>
+    <label class="field">Player name<input id="name-input" maxlength="16" autocomplete="off" list="name-list" placeholder="e.g. Sander"></label>
+    <datalist id="name-list"></datalist>
+    <p class="fine">Compete locally: use a different name for each colleague and pass the device around.</p>
+    <div class="row">
+      <button class="btn primary" id="name-go">START ▶</button>
+      <button class="btn" id="name-cancel">CANCEL</button>
+    </div>
+    <button class="linkbtn" id="name-edit-col">✎ Edit colleague list</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-how" role="dialog" aria-modal="true" aria-labelledby="how-h">
+  <div class="panel wide">
+    <h2 id="how-h">HOW TO PLAY</h2>
+    <ul class="how">
+      <li><b>Whack Nicolas</b> before he disappears: <b>+100</b>. Clicking an empty hole: <b>−25</b>. Streaks build a combo multiplier (up to ×3).</li>
+      <li>You have <b>60 seconds</b>. It gets faster. Sometimes he brings friends.</li>
+      <li><span class="k">👑</span> <b>Golden Nicolas</b> — the Power BI God. +500.</li>
+      <li><span class="k">📄</span> <b>Broken dataset</b> — fix it for bonus points.</li>
+      <li><span class="k">∑</span> <b>DAX Nightmare</b> — double points.</li>
+      <li><span class="k">⚠️</span> <b>Refresh failed</b> — hit him before the timeout or lose 50.</li>
+      <li><span class="k">📋</span> <b>CEO request</b> — "just one more KPI". Bonus points.</li>
+      <li><span class="k">✚</span> <b>TABLEAU: DO NOT WHACK.</b> −200 and a red error. Let it pass.</li>
+      <li>Every ~20 seconds there may be a <b>production incident</b>. Management may <b>freeze the game</b> to ask for one more filter.</li>
+      <li><b>Bosses</b> arrive at 1,000 and 2,000 points. A final boss waits for strong players in the last 10 seconds.</li>
+      <li>Keys: <b>Esc</b> or <b>P</b> pauses. On a phone, just tap.</li>
+    </ul>
+    <button class="btn primary" id="how-close">GOT IT</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-col" role="dialog" aria-modal="true" aria-labelledby="col-h">
+  <div class="panel">
+    <h2 id="col-h">COLLEAGUE DATABASE</h2>
+    <p class="fine">Add as many as you like. They make the random selection look believable.</p>
+    <ul id="col-list" class="col-list"></ul>
+    <div class="row">
+      <input id="col-input" maxlength="24" placeholder="Add a colleague" autocomplete="off" aria-label="New colleague name">
+      <button class="btn small" id="col-add">ADD</button>
+    </div>
+    <div class="row">
+      <button class="btn small" id="col-reset">RESET LIST</button>
+      <button class="btn primary small" id="col-close">DONE</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
