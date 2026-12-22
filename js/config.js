@@ -12,7 +12,7 @@ WAN.STORAGE = {
 };
 
 WAN.MAIN_CHARACTER = 'Nicolas';
-WAN.DEFAULT_COLLEAGUES = ['Nicolas', 'Sander', 'Tessa', 'Femke', 'Joris', 'Lotte'];
+WAN.DEFAULT_COLLEAGUES = ['Nicolas', 'Sander', 'Tessa', 'Iris', 'Caroline', 'Serge', 'Goele', 'Mark', 'Jan', 'Saar', 'Elien'];
 
 /* ---------- small helpers ---------- */
 WAN.esc = (s) =>
